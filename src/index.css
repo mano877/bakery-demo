@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+
+/*
+ * Emberloaf palette: cream, caramel, terracotta and dark crust.
+ * Caramel and honey are for fills and lines on light surfaces, and for text on crust.
+ */
+@theme {
+  --color-cream: #fbf2e1;
+  --color-flour: #fffaf0;
+  --color-dough: #f2e0c2;
+  --color-caramel: #d49a52;
+  --color-honey: #efc583;
+  --color-terracotta: #a9472a;
+  --color-terracotta-deep: #8a3720;
+  --color-crust: #35190f;
+  --color-cocoa: #6b4534;
+
+  --font-display: 'Young Serif', Georgia, serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+
+  --ease-rise: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --animate-page: page 0.5s var(--ease-rise) both;
+
+  @keyframes page {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-crust antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-caramel);
+    outline-offset: 3px;
+  }
+  ::selection {
+    @apply bg-honey text-crust;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-[background-color,color,transform,box-shadow] duration-300;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-main {
+    @apply bg-terracotta text-flour hover:bg-terracotta-deep;
+  }
+  .btn-line {
+    @apply text-crust ring-[1.5px] ring-crust/30 ring-inset hover:bg-crust hover:text-flour hover:ring-crust;
+  }
+  .btn-light {
+    @apply bg-honey text-crust hover:bg-flour;
+  }
+  .link {
+    @apply font-semibold text-terracotta underline decoration-caramel decoration-2 underline-offset-[6px] transition-colors hover:text-terracotta-deep hover:decoration-terracotta;
+  }
+  /* Gives small text links a finger-sized hit area without moving anything. */
+  .tap,
+  .link {
+    position: relative;
+  }
+  .tap::after,
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xl border-[1.5px] border-crust/25 bg-flour px-4 py-2.5 text-crust transition-colors placeholder:text-cocoa/70 hover:border-crust/50 focus:border-terracotta focus:outline-none;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-terracotta bg-[#fdebe2];
+  }
+  /* The oven-mouth arch that frames Emberloaf's photography. */
+  .arch {
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+  }
+  .toast {
+    @apply rounded-3xl bg-crust px-6 py-3 text-center font-medium text-flour shadow-xl;
+    animation: toast 0.45s var(--ease-rise) both;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 92vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-crust);
+  translate: 100% 0;
+  transition:
+    translate 0.45s var(--ease-rise),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+.sheet[data-side='left'] {
+  inset: 0 auto 0 0;
+  translate: -100% 0;
+}
+.sheet[open] {
+  translate: 0 0;
+}
+.sheet::backdrop {
+  background: rgb(53 25 15 / 0);
+  transition:
+    background-color 0.45s,
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+.sheet[open]::backdrop {
+  background: rgb(53 25 15 / 0.55);
+}
+@starting-style {
+  .sheet[open] {
+    translate: 100% 0;
+  }
+  .sheet[data-side='left'][open] {
+    translate: -100% 0;
+  }
+  .sheet[open]::backdrop {
+    background: rgb(53 25 15 / 0);
+  }
+}
+
+/* Content rises gently, like dough, as it scrolls in. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s var(--ease-rise) var(--reveal-delay, 0ms),
+    transform 0.8s var(--ease-rise) var(--reveal-delay, 0ms);
+}
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
